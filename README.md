@@ -1,4 +1,6 @@
-# Voice Chat (desktop app fork)
+# HostServer
+
+Low-latency, self-hosted voice chat over UDP for local networks.
 
 Based on [jellythefish/voice-chat](https://github.com/jellythefish/voice-chat). Added here:
 
