@@ -1,3 +1,23 @@
+# Voice Chat (desktop app fork)
+
+Based on [jellythefish/voice-chat](https://github.com/jellythefish/voice-chat). Added here:
+
++ A Windows desktop app (`voice_chat.pyw`) that can host the server and join a room.
++ RNNoise noise suppression, mic and volume sliders, mute, remembered settings.
++ Screen sharing over TCP (voice port + 1): a sharp mode for documents and a fast H.264 mode for games and video.
++ A server that survives clients vanishing.
+
+Run it:
+
+```powershell
+pip install -r requirements-app.txt
+pythonw voice_chat.pyw
+```
+
+Build the `.exe` with `build.ps1`. The original README follows.
+
+---
+
 # Voice Chat
 
 ## About

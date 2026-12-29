@@ -6,36 +6,48 @@ from collections import defaultdict
 
 
 class Server:
-    def __init__(self):
-        self.ip = socket.gethostbyname(socket.gethostname())
+    def __init__(self, port=None, log=print):
+        """port=None asks on the console. Call receiveData() to serve, stop() to end."""
+        self.ip = '0.0.0.0'  # listen on all interfaces (LAN, not just the first adapter)
+        self.log = log
 
         while 1:
             try:
-                self.port = int(input('Enter port number to run on --> '))
+                self.port = int(input('Enter port number to run on --> ')) if port is None else port
                 self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                self.s.settimeout(5)
+                self.s.settimeout(0.5)
                 self.s.bind((self.ip, self.port))
                 break
-            except:
-                print("Couldn't bind to that port")
+            except (ValueError, OverflowError, OSError):
+                if port is not None:
+                    raise
+                log("Couldn't bind to that port")
 
+        self.running = True
         self.clients = {}
         self.clientCharId = {}
         self.rooms = defaultdict(list)
         self.client_room = {}
-        self.receiveData()
 
-    def receiveData(self):   
-        print('Running on IP: ' + self.ip)
-        print('Running on port: ' + str(self.port))
-        
-        while True:
+    def receiveData(self):
+        self.log('Running on IP: ' + self.ip)
+        self.log('Running on port: ' + str(self.port))
+
+        while self.running:
             try:
                 data, addr = self.s.recvfrom(1026)
-                message = Protocol(datapacket=data)
-                self.handleMessage(message, addr)
+                self.handleMessage(Protocol(datapacket=data), addr)
             except socket.timeout:
                 pass
+            except ConnectionResetError:
+                pass    # Windows reports a client that vanished; keep serving the others
+            except Exception as err:
+                if self.running:
+                    self.log(err)
+
+    def stop(self):
+        self.running = False
+        self.s.close()
 
     def handleMessage(self, message, addr):
         if self.clients.get(addr, None) is None:
@@ -54,14 +66,14 @@ class Server:
                 update_message = self.get_update_message(addr, room, "joined")
                 users_message = self.get_online_users(room)
                 notification = "".join(update_message + users_message)
-                print(notification)
+                self.log(notification)
 
                 ret = Protocol(dataType=DataType.Handshake, room=message.room, data="".join(users_message).encode(encoding='UTF-8'))
                 ret_b = Protocol(dataType=DataType.Handshake, room=message.room, data=notification.encode(encoding='UTF-8'))
                 self.s.sendto(ret.out(), addr)
                 self.broadcast(addr, room, ret_b)
             except Exception as err:
-                print(err)
+                self.log(err)
             return
 
         elif message.DataType == DataType.ClientData:
@@ -76,7 +88,7 @@ class Server:
             self.client_room.pop(addr)
             users_message = self.get_online_users(room)
             notification = "".join(update_message + users_message)
-            print(notification)
+            self.log(notification)
             message_ter = Protocol(dataType=DataType.Terminate, room=room, data=notification.encode("utf-8"))
             self.broadcast(addr, message.room, message_ter)
 
@@ -87,8 +99,8 @@ class Server:
             if client[0] != sentFrom[0] or client[1] != sentFrom[1]:
                 try:
                     self.s.sendto(data.out(), client)
-                except Exception as err:
-                    raise err
+                except OSError:
+                    pass
 
     def get_online_users(self, room):
         users = ["Users online in room %s : " % room]
@@ -105,4 +117,12 @@ class Server:
         return message_list
 
 
-server = Server()
+if __name__ == "__main__":
+    server = Server()
+    try:
+        from screen import ScreenRelay
+        ScreenRelay(server.port + 1)
+        print("Screen sharing on port " + str(server.port + 1))
+    except Exception as err:
+        print("No screen sharing: %s" % err)
+    server.receiveData()

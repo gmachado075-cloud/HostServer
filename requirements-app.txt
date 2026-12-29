@@ -1,0 +1,9 @@
+# Windows desktop app (voice_chat.pyw)
+numpy==2.5.5
+PyAudio==0.2.14
+pyrnnoise==0.4.6
+av==19.0.2
+mss==10.2.0
+pillow==13.0.0
+dxcam==0.3.0
+comtypes==1.5.0
