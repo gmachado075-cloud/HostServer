@@ -3,8 +3,8 @@ VOICE CHAT - como entrar
 1. Coloque o VoiceChat.exe em qualquer pasta e dê dois cliques. Não precisa instalar nada.
    Se o Windows SmartScreen avisar: "Mais informações" > "Executar assim mesmo".
    Se o firewall perguntar: Permitir (redes privadas).
-2. Server IP = 192.168.1.97, Port = 3000, Room = 0, depois Connect.
-   Não aperte "Start server": só o computador do Gabriel faz isso.
+2. Server IP = o IP de quem hospeda (aparece no app), Port = 3000, Room = 0, depois Connect.
+   Não aperte "Start server": só o computador de quem hospeda faz isso.
 3. Use fones de ouvido. Vocês precisam estar na mesma rede.
 
 Compartilhar tela (depois de conectar):
